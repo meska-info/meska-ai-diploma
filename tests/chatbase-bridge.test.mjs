@@ -474,19 +474,13 @@ test("the verified offer does not depend on the Chatbase identify call", () => {
     new URL("../app/components/DiplomaAdvisor.tsx", import.meta.url),
     "utf8",
   );
-  const provider = readFileSync(
-    new URL("../app/components/OfferContext.tsx", import.meta.url),
-    "utf8",
-  );
 
   // The offer is authorized by the signed MESKA session cookie. Gating the
   // context fetch on `identityReady` meant an unsupported or slow widget call
-  // silently cost the visitor their discount. The read now lives in the shared
-  // provider and depends on the secure session only.
-  const contextFetch = provider.slice(provider.indexOf('"/api/ai-closer/context"'));
+  // silently cost the visitor their discount.
+  const contextFetch = advisor.slice(advisor.indexOf('/api/ai-closer/context'));
   const contextDeps = contextFetch.slice(contextFetch.indexOf("}, ["));
-  assert.match(contextDeps.slice(0, 40), /\}, \[sessionIdentity\]/);
-  assert.doesNotMatch(provider, /identityReady|chatbase\(/);
+  assert.match(contextDeps.slice(0, 40), /\}, \[identity\]/);
 
   // The user-message listener stays gated behind a successful identify, so no
   // conversation is ever associated with an unverified lead.

@@ -60,17 +60,11 @@ export const siteContent = {
   landingVideoHeading: "Why We Built the Diploma",
   form: {
     eyebrow: "Diploma enquiry",
-    title: "Interested? Get your enrolment options.",
+    title: "Interested? Talk with a Meska Advisor.",
     disclosure:
-      "Share your details and a Meska advisor will contact you. Ready now? You can also enrol on your own right after.",
-    reassurance: "No payment is taken on this form.",
+      "Share your details for an eligibility review. A Meska advisor will contact you about fit, format, payment, and enrollment for the current wave.",
+    reassurance: "Enquiry only. No payment is taken here.",
   },
-  /**
-   * The personal offer every new lead gets (n8n creates the Shopify code).
-   * Used only for copy shown before the lead's own offer has loaded; the price
-   * on the thank-you page always comes from the verified offer itself.
-   */
-  leadOffer: { discountPercent: 10 },
   diplomas: {
     offline: {
       id: "offline",
@@ -89,7 +83,7 @@ export const siteContent = {
         "https://aionline.meska.ai/cart/41453348880430:1",
       leadDestination: null,
       leadDestinationStatus: "pending",
-      formSubmitLabel: "See my options",
+      formSubmitLabel: "Submit Enquiry",
       installmentNote: "5 interest-free payments via Sympl.",
       advisorWelcome: {
         firstSession: "Saturday, 26th December 2026",
@@ -125,7 +119,7 @@ export const siteContent = {
         "https://aionline.meska.ai/cart/41309075341358:1",
       leadDestination: null,
       leadDestinationStatus: "pending",
-      formSubmitLabel: "See my options",
+      formSubmitLabel: "Submit Enquiry",
       installmentNote: "5 interest-free payments via Sympl.",
       advisorWelcome: {
         firstSession: "Sunday, 27th December 2026",
@@ -709,9 +703,9 @@ export const siteContent = {
   },
   faq: [
     {
-      question: "Does submitting the form charge me?",
+      question: "Does submitting the application charge me?",
       answer:
-        "No. The form takes no payment. After you submit, you see your enrolment options and can enrol on your own. A Meska advisor will also contact you to answer your questions.",
+        "No. Submitting the application only tells the Meska team that you are interested. A program advisor will contact you, explain the details, and answer your questions. No payment is taken through the application form.",
     },
     {
       question: "Do I need a technical background?",
@@ -759,9 +753,9 @@ export const siteContent = {
         "The diploma is designed for business professionals, managers, founders, and team leaders with at least 3–5 years of professional experience. You should be interested in applying AI to real business challenges and able to commit to the weekly live session, practical study, and graduation project.",
     },
     {
-      question: "Who is the diploma best suited to?",
+      question: "What is the selection criteria?",
       answer:
-        "Business professionals with at least 3–5 years of experience who are enthusiastic about AI, ready to practise consistently, and willing to contribute to and learn from the diploma community. You also need enough time to take part fully throughout the eight weeks.",
+        "We look for business professionals with at least 3–5 years of experience who are enthusiastic about AI, ready to practise consistently, and willing to contribute to and learn from the diploma community. Applicants must also have enough time to participate fully throughout the eight weeks.",
     },
     {
       question: "What is the time commitment?",

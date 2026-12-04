@@ -3,22 +3,15 @@
 import { useEffect, useState } from "react";
 import { trackEvent } from "../lib/tracking";
 import { DiplomaAdvisor } from "./DiplomaAdvisor";
-import { OfferProvider } from "./OfferContext";
-import {
-  OfferHeading,
-  OfferPayCard,
-  PayAgain,
-  PaySteps,
-  StickyPay,
-  ThankYouHeader,
-} from "./OfferPayCard";
 
 import {
+  CheckoutSection,
   FAQSection,
   FreeGuideSection,
   GraduationStory,
   InstructorSection,
   SiteFooter,
+  SiteHeader,
   SnippetsCarousel,
   SyllabusSection,
   ThankYouLeadTracker,
@@ -33,11 +26,10 @@ function FloatingCheckoutCTA() {
     const headerCta = document.querySelector<HTMLElement>(
       '[data-track-id="header_choose_diploma"]',
     );
-    // Both order boxes (first screen and after the FAQ) hide the button.
-    const checkoutCards = Array.from(
-      document.querySelectorAll<HTMLElement>(".offer-pay-card"),
+    const checkoutCard = document.querySelector<HTMLElement>(
+      "#checkout .checkout-card",
     );
-    if (!headerCta || checkoutCards.length === 0) return;
+    if (!headerCta || !checkoutCard) return;
 
     const observeVisibility = (
       node: HTMLElement,
@@ -52,17 +44,10 @@ function FloatingCheckoutCTA() {
     };
 
     const headerObserver = observeVisibility(headerCta, setHeaderCtaVisible);
-    const visibleCards = new Set<HTMLElement>();
-    const checkoutObservers = checkoutCards.map((card) =>
-      observeVisibility(card, (visible) => {
-        if (visible) visibleCards.add(card);
-        else visibleCards.delete(card);
-        setCheckoutCardVisible(visibleCards.size > 0);
-      }),
-    );
+    const checkoutObserver = observeVisibility(checkoutCard, setCheckoutCardVisible);
     return () => {
       headerObserver.disconnect();
-      checkoutObservers.forEach((observer) => observer.disconnect());
+      checkoutObserver.disconnect();
     };
   }, []);
 
@@ -71,7 +56,7 @@ function FloatingCheckoutCTA() {
   return (
     <div className="floating-checkout-cta">
       <button
-        aria-controls="pay"
+        aria-controls="checkout"
         className="button"
         data-track-id="floating_choose_diploma"
         onClick={() => {
@@ -79,7 +64,9 @@ function FloatingCheckoutCTA() {
             tracking_id: "floating_choose_diploma",
             cta_location: "floating",
           });
-          const checkoutCard = document.querySelector<HTMLElement>("#pay");
+          const checkoutCard = document.querySelector<HTMLElement>(
+            "#checkout .checkout-card",
+          );
           if (!checkoutCard) return;
           const header = document.querySelector<HTMLElement>(".site-header");
           const headerPosition = header
@@ -100,7 +87,7 @@ function FloatingCheckoutCTA() {
         }}
         type="button"
       >
-        Pay now <span aria-hidden="true">↗</span>
+        Choose Diploma <span aria-hidden="true">↗</span>
       </button>
     </div>
   );
@@ -108,32 +95,39 @@ function FloatingCheckoutCTA() {
 
 export function ThankYouPage() {
   return (
-    <OfferProvider>
-      <main id="top" className="thank-you-page">
-        <ThankYouLeadTracker />
-        <ThankYouHeader />
+    <main id="top" className="thank-you-page">
+      <ThankYouLeadTracker />
+      <SiteHeader ctaHref="#checkout" ctaLabel="Choose Diploma" />
 
-        <section className="thank-confirmation shell" aria-labelledby="thank-confirmation-title">
-          <div className="thank-confirmation-main">
-            <OfferHeading />
+      <section className="thank-confirmation shell" aria-labelledby="thank-confirmation-title">
+        <div className="thank-confirmation-main">
+          <div className="thank-confirmation-copy">
+            <p className="eyebrow"><span aria-hidden="true" /> Enquiry received</p>
+            <h1 id="thank-confirmation-title">Thank you — we’ve received your details.</h1>
+            <p>A Meska advisor will review your information and contact you shortly.</p>
           </div>
-          <OfferPayCard id="pay" />
-        </section>
-        <PaySteps />
-        {/* Chat logic only (identify, welcome with the code, auto-open, sales events). */}
-        <DiplomaAdvisor />
-        <FreeGuideSection />
-        <SyllabusSection description="Each session supports the next stage of an eight-week journey from practical AI foundations to a working, real-world build." />
-        <GraduationStory />
-        <SnippetsCarousel />
-        <InstructorSection />
-        <VideoTestimonialsSection context="thank_you" />
-        <FAQSection />
-        <PayAgain />
-        <SiteFooter light />
-        <FloatingCheckoutCTA />
-        <StickyPay />
-      </main>
-    </OfferProvider>
+          <nav className="thank-next-steps" aria-label="Thank-you page next steps">
+            <p>While you wait</p>
+            <div>
+              <a href="#curriculum">Review the curriculum <span aria-hidden="true">↓</span></a>
+              <a href="#checkout">Compare diploma formats <span aria-hidden="true">↓</span></a>
+            </div>
+          </nav>
+        </div>
+        <div className="thank-advisor-wrapper">
+          <DiplomaAdvisor />
+        </div>
+      </section>
+      <FreeGuideSection />
+      <SyllabusSection description="Each session supports the next stage of an eight-week journey from practical AI foundations to a working, real-world build." />
+      <CheckoutSection />
+      <GraduationStory />
+      <SnippetsCarousel />
+      <InstructorSection />
+      <VideoTestimonialsSection context="thank_you" />
+      <FAQSection />
+      <SiteFooter light />
+      <FloatingCheckoutCTA />
+    </main>
   );
 }
