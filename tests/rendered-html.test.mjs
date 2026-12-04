@@ -40,13 +40,25 @@ test("server-renders the diploma landing page", async () => {
     /Learn AI to solve real business challenges, unlock new opportunities, and build practical solutions alongside managers, CEOs, founders, mentors, trainers, and subject-matter experts/i,
   );
   assert.match(html, /Why We Built the Diploma/i);
-  assert.match(html, /Interested\? Talk with a Meska Advisor/i);
-  assert.match(html, /Enquiry only\. No payment is taken here\./i);
+  assert.match(html, /Interested\? Get your enrolment options\./i);
+  assert.match(html, /No payment is taken on this form\./i);
+  assert.match(
+    html,
+    /Share your details and a Meska advisor will contact you\. Ready now\? You can also enrol on your own right after\./i,
+  );
+  assert.match(html, /How would you prefer to pay\?/i);
+  assert.match(html, /Get details &amp; pricing/i);
+  assert.match(html, /data-track-id="header_start_application"/i);
+  // The old lead-form wording is gone.
+  assert.doesNotMatch(
+    html,
+    /Talk with a Meska Advisor|Enquiry only|eligibility review|Start Application|Speak with a Meska Advisor|Payment readiness|Submit Enquiry|selection criteria|submitting the application/i,
+  );
   assert.match(html, /name="fullName"/i);
   assert.match(html, /type="hidden" name="diploma" value="offline"/i);
   assert.doesNotMatch(html, /<select[^>]+name="diploma"/i);
   assert.match(html, /role="tablist" aria-label="Diploma format"/i);
-  assert.match(html, /Submit Enquiry/i);
+  assert.match(html, /See my options/i);
   assert.match(html, /Payment preference/i);
   assert.match(html, /name="linkedinUrl"/i);
   assert.match(html, /name="yearsExperience"/i);
@@ -90,25 +102,66 @@ test("server-renders the diploma landing page", async () => {
   assert.doesNotMatch(html, /lui2mOdc0S4TJNx3RrGqi/i);
 });
 
-test("server-renders the thank-you comparison page", async () => {
+test("server-renders the thank-you order page", async () => {
   const response = await render("/thank-you?diploma=online");
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
   assert.match(html, /<title>Free AI Agent Guide \| Meska AI<\/title>/i);
-  assert.match(html, /Thank you — we’ve received your details/i);
+  // Before the browser has read the lead's session the page waits for the code:
+  // the Pay button is locked and carries no link yet.
+  assert.match(html, /Thank you\. We’re preparing your 10% code\./i);
+  assert.match(html, /It takes a few seconds\. This box updates by itself\./i);
+  assert.equal((html.match(/class="offer-pay-card"/g) ?? []).length, 2);
+  assert.equal((html.match(/data-offer-state="pending"/g) ?? []).length, 2);
+  assert.equal((html.match(/<article[^>]+id="pay"/g) ?? []).length, 1);
+  assert.match(html, /Preparing your code…/i);
+  assert.doesNotMatch(html, /<a[^>]+offer-pay-button[^>]+href=/i);
+  assert.doesNotMatch(html, /discount=/i);
+  assert.match(html, /Creating your code…/i);
+  assert.match(html, /5 interest-free payments via Sympl\./i);
+  assert.match(html, /How you pay/i);
+  assert.match(html, /Tap Pay\. Your code is already applied\./i);
+  assert.match(html, /Choose Sympl instalments, card or InstaPay\./i);
+  assert.match(
+    html,
+    /Your seat is confirmed\. You get your order confirmation by email\./i,
+  );
+  assert.match(html, /Prefer to talk first\? A Meska advisor will call you\./i);
+  assert.match(html, /Ready to take your seat\?/i);
+  // The FAQ lives on this page: new wording, old wording gone.
+  assert.match(html, /Does submitting the form charge me\?/i);
+  assert.match(html, /After you submit, you see your enrolment options and can enrol on your own\./i);
+  assert.match(html, /Who is the diploma best suited to\?/i);
+  assert.match(html, /What are the eligibility requirements\?/i);
+  assert.doesNotMatch(html, /selection criteria|submitting the application/i);
+  // Header button: points at the order box and keeps its tracking id.
+  assert.match(
+    html,
+    /<a[^>]+href="#pay"[^>]+data-track-id="header_choose_diploma"|<a[^>]+data-track-id="header_choose_diploma"[^>]+href="#pay"/i,
+  );
+  assert.match(html, /Pay with 10% off/i);
+  // Removed on purpose: the wait copy, the blue advisor box, compare-formats.
+  assert.doesNotMatch(
+    html,
+    /A Meska advisor will review your information and contact you shortly/i,
+  );
+  assert.doesNotMatch(html, /While you wait|Compare diploma formats/i);
+  assert.doesNotMatch(html, /class="diploma-advisor"|Open advisor|Talk through your next step/i);
+  assert.doesNotMatch(html, /One outcome\. Two practical ways to get there\./i);
+  assert.doesNotMatch(html, /role="tablist" aria-label="Diploma format"/i);
+  assert.doesNotMatch(html, /class="checkout-card checkout-card-unified"/i);
+  // Kept: the three video sections and every other section.
   assert.match(html, /Pre-diploma session/i);
   assert.match(html, /See how we build AI Agents for real business problems/i);
-  assert.match(html, /One outcome\. Two practical ways to get there\./i);
-  assert.match(html, /Offline Diploma/i);
-  assert.match(html, /<button[^>]+role="tab"[^>]*>Online<\/button>/i);
-  assert.match(html, /role="tablist" aria-label="Diploma format"/i);
-  assert.match(html, /Wave 18/i);
-  assert.match(html, /26 December 2026/i);
-  assert.match(html, /Every Saturday from 11 AM to 4 PM/i);
-  assert.equal((html.match(/class="checkout-card checkout-card-unified"/g) ?? []).length, 1);
-  assert.match(html, /Continue with the [\s\S]{0,30}Offline Diploma/i);
+  assert.match(html, /class="section free-guide-section shell"/i);
+  assert.match(html, /class="section graduation-story shell"/i);
+  assert.match(html, /class="section snippets-section"/i);
+  assert.match(html, /class="section syllabus-section"/i);
+  assert.match(html, /class="section instructor-section shell"/i);
+  assert.match(html, /class="section video-testimonials-section"/i);
+  assert.match(html, /class="section faq-section shell"/i);
   assert.match(html, /Step inside the diploma and see for yourself\./i);
   assert.doesNotMatch(html, /From AI skills to measurable business value\./i);
   assert.equal((html.match(/<iframe[^>]+cloudflare-stream-player/g) ?? []).length, 20);
@@ -118,8 +171,6 @@ test("server-renders the thank-you comparison page", async () => {
   assert.match(html, /Omar El Monayar/i);
   assert.doesNotMatch(html, /Ahmed Mostafa/i);
   assert.match(html, /Clear answers before you decide/i);
-  assert.match(html, /Talk through your next step with a Meska advisor/i);
-  assert.match(html, /Open advisor/i);
   assert.match(html, /Sessions are primarily delivered in Arabic/i);
   assert.match(html, /accepted only before 25% of the diploma has been completed/i);
   assert.match(html, /approximately 15 hours per week/i);
@@ -178,7 +229,16 @@ test("keeps reduced-motion, checkout, and video contracts centralized", () => {
   assert.equal((content.match(/checkoutUrl:/g) ?? []).length, 3);
   assert.equal((content.match(/inside_diploma_video_\d{2}/g) ?? []).length, 9);
   assert.equal((content.match(/leadDestination: null,/g) ?? []).length, 2);
-  assert.equal((content.match(/Submit Enquiry/g) ?? []).length, 2);
+  assert.equal((content.match(/See my options/g) ?? []).length, 2);
+  // Landing tracking ids keep their names; only the visible labels changed.
+  assert.match(content, /stickyCta: "sticky_start_application"/);
+  assert.match(content, /primaryForm: "primary_interest_form"/);
+  assert.match(content, /modalForm: "modal_interest_form"/);
+  assert.match(sections, /data-track-id=\{siteContent\.trackingNames\.stickyCta\}/);
+  assert.match(sections, /Get details &amp; pricing <span aria-hidden="true">↗<\/span>/);
+  assert.match(sections, /trackEvent\("FormStart"/);
+  assert.match(sections, /trackEvent\("FormError"/);
+  assert.doesNotMatch(content, /Submit Enquiry/);
   assert.match(content, /Wave 18/);
   assert.match(content, /26 December 2026/);
   assert.match(content, /Every Saturday from 11 AM to 4 PM/);
@@ -252,6 +312,16 @@ test("keeps reduced-motion, checkout, and video contracts centralized", () => {
   assert.match(thankYouPage, /function FloatingCheckoutCTA/);
   assert.match(thankYouPage, /new IntersectionObserver/);
   assert.match(thankYouPage, /checkoutCard\.getBoundingClientRect\(\)\.top/);
+  assert.match(thankYouPage, /tracking_id: "floating_choose_diploma"/);
+  assert.doesNotMatch(thankYouPage, /<CheckoutSection|#checkout/);
+  assert.match(thankYouPage, /<FreeGuideSection \/>/);
+  assert.match(thankYouPage, /<GraduationStory \/>/);
+  assert.match(thankYouPage, /<SnippetsCarousel \/>/);
+  assert.match(thankYouPage, /<SyllabusSection /);
+  assert.match(thankYouPage, /<InstructorSection \/>/);
+  assert.match(thankYouPage, /<VideoTestimonialsSection context="thank_you" \/>/);
+  assert.match(thankYouPage, /<FAQSection \/>\s*<PayAgain \/>/);
+  assert.match(thankYouPage, /<DiplomaAdvisor \/>/);
   assert.match(thankYouPage, /window\.scrollTo\(\{/);
   assert.match(thankYouPage, /headerCtaVisible \|\| checkoutCardVisible/);
   assert.match(metaPixel, /script\.id = "meska-meta-pixel"/);
@@ -273,13 +343,13 @@ test("keeps reduced-motion, checkout, and video contracts centralized", () => {
   assert.match(chatbaseWidget, /delete window\.chatbase/);
   assert.match(diplomaAdvisor, /chatbase\.open\(\)/);
   assert.match(diplomaAdvisor, /markAdvisorOpenState\("automatic"\)/);
-  assert.match(diplomaAdvisor, /markAdvisorOpenState\("manual"\)/);
+  // The advisor is headless now: chat logic only, no blue box.
+  assert.match(diplomaAdvisor, /return null;\s*\}\s*$/);
+  assert.doesNotMatch(diplomaAdvisor, /className="diploma-advisor"|<aside/);
   assert.doesNotMatch(diplomaAdvisor, /trackEvent|fbq|LeadThankYouView/);
-  assert.match(
-    css,
-    /@media \(min-width: 960px\)[\s\S]*?\.thank-advisor-wrapper\s*\{[\s\S]*?position:\s*sticky;/i,
-  );
-  assert.match(css, /\.diploma-advisor\s*\{[\s\S]*?min-width:\s*0;[\s\S]*?overflow:\s*hidden;/i);
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\s*\{\s*\.offer-pay-loading i\s*\{\s*animation:\s*none;/i);
+  assert.match(css, /html\[data-chatbase-status="ready"\] \.sticky-pay\s*\{\s*padding-right:\s*88px;/i);
+  assert.match(css, /\.offer-pay-rows code\s*\{[\s\S]*?overflow-wrap:\s*anywhere;/i);
   assert.match(css, /html\[data-chatbase-status="ready"\] \.floating-checkout-cta/);
   assert.match(sections, /name="diploma" type="hidden" value=\{selectedId\}/);
   assert.doesNotMatch(sections, /className="price-benefits"/);
