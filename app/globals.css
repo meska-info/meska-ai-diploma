@@ -4133,12 +4133,6 @@ html[data-chatbase-status="ready"] .floating-checkout-cta {
   font-size: 13px;
 }
 
-.pay-talk-first {
-  margin: 14px 0 0;
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
 .pay-again {
   display: grid;
   gap: var(--space-5);
