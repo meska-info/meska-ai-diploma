@@ -42,15 +42,17 @@ export function BrandMark() {
 
 export function SiteHeader({
   ctaHref = "#apply",
-  ctaLabel = "Start Application",
+  ctaLabel = "Get details & pricing",
 }: {
   ctaHref?: string;
   ctaLabel?: string;
 }) {
-  const trackingId =
-    ctaHref === "#checkout"
-      ? "header_choose_diploma"
-      : "header_start_application";
+  // The thank-you header points at the order box (#pay); it keeps the
+  // tracking it had when it pointed at the former #checkout section.
+  const opensPricing = ctaHref === "#checkout" || ctaHref === "#pay";
+  const trackingId = opensPricing
+    ? "header_choose_diploma"
+    : "header_start_application";
 
   return (
     <header className="site-header shell">
@@ -61,7 +63,7 @@ export function SiteHeader({
         data-track-id={trackingId}
         onClick={() =>
           trackEvent(
-            ctaHref === "#checkout" ? "PricingView" : "CTAOpenForm",
+            opensPricing ? "PricingView" : "CTAOpenForm",
             {
               tracking_id: trackingId,
               cta_location: "header",
@@ -667,7 +669,7 @@ export function LeadCapture({
               {experienceOptions.map((option) => <option key={option} value={option}>{option}</option>)}
             </select>
           </FormField>
-          <FormField label="Payment readiness" name="paymentPreference" error={errors.paymentPreference}>
+          <FormField label="How would you prefer to pay?" name="paymentPreference" error={errors.paymentPreference}>
             <select
               aria-describedby={errors.paymentPreference ? "paymentPreference-error" : undefined}
               aria-invalid={Boolean(errors.paymentPreference)}
@@ -1092,7 +1094,7 @@ export function StickyMobileCTA({
         }}
         data-track-id={siteContent.trackingNames.stickyCta}
       >
-        Speak with a Meska Advisor <span aria-hidden="true">↗</span>
+        Get details &amp; pricing <span aria-hidden="true">↗</span>
       </button>
     </div>
   );

@@ -5,57 +5,27 @@ import { siteContent } from "../content";
 import {
   ADVISOR_AUTO_OPEN_DEADLINE_MS,
   ADVISOR_AUTO_OPEN_DELAY_MS,
-  AI_CLOSER_POLL_INTERVAL_MS,
-  AI_CLOSER_POLL_MAX_MS,
   buildVerifiedAdvisorMessages,
-  isPendingOfferState,
-  parseSafeAiCloserContext,
   redactSalesText,
-  type SafeAiCloserContext,
 } from "../lib/aiCloser";
 import {
   configureAdvisorWelcome,
   CHATBASE_STATUS_EVENT,
   type ChatbaseUserMessageEvent,
   type ChatbaseStatus,
-  type DiplomaAdvisorContext,
   getAdvisorOpenState,
   getChatbaseApi,
   getChatbaseStatus,
   isChatbaseInitialized,
   markAdvisorOpenState,
-  resolveDiplomaAdvisorContext,
   setChatbaseStatus,
   shouldAutoOpenAdvisor,
 } from "../lib/chatbase";
-
-type AdvisorIdentity = {
-  token: string;
-  firstName?: string;
-  diplomaSlug: "offline" | "online";
-};
+import { useOffer } from "./OfferContext";
 
 const USER_MESSAGE_STARTED_KEY = "meska_chatbase_user_message_started_v1";
 const IDENTIFY_POLL_INTERVAL_MS = 100;
 const IDENTIFY_MAX_ATTEMPTS = 50;
-
-function parseAdvisorIdentity(value: unknown): AdvisorIdentity | null {
-  if (!value || typeof value !== "object") return null;
-  const record = value as Record<string, unknown>;
-  if (
-    typeof record.token !== "string" ||
-    record.token.length < 40 ||
-    record.token.length > 4096 ||
-    (record.diplomaSlug !== "offline" && record.diplomaSlug !== "online")
-  ) {
-    return null;
-  }
-  const firstName =
-    typeof record.firstName === "string"
-      ? record.firstName.trim().slice(0, 60) || undefined
-      : undefined;
-  return { token: record.token, firstName, diplomaSlug: record.diplomaSlug };
-}
 
 function createChatEventId() {
   const random =
@@ -65,18 +35,42 @@ function createChatEventId() {
   return `chat-${random}`;
 }
 
+/**
+ * Headless chat logic of the thank-you page: Chatbase identify, the welcome
+ * with the lead's code, the auto-open timer and the sales events. It renders
+ * nothing; the visitor opens the chat from the Chatbase bubble.
+ *
+ * The secure session and the verified offer come from OfferProvider, which the
+ * order box shares, so the offer is read once per poll for the whole page.
+ */
 export function DiplomaAdvisor() {
+  const {
+    browserContext,
+    contextResolved,
+    sessionIdentity,
+    sessionResolved,
+    verifiedContext: sharedContext,
+    offerSettled,
+    offerCallFailed,
+  } = useOffer();
   const [status, setStatus] = useState<ChatbaseStatus>("loading");
-  const [browserContext, setBrowserContext] =
-    useState<DiplomaAdvisorContext | null>(null);
-  const [contextResolved, setContextResolved] = useState(false);
-  const [identity, setIdentity] = useState<AdvisorIdentity | null>(null);
+  // The chat is personalized only for the lead who submitted in this browser
+  // tab, and only when the secure session is for the same format.
+  const identity =
+    browserContext && sessionIdentity?.diplomaSlug === browserContext.diplomaSlug
+      ? sessionIdentity
+      : null;
+  const verifiedContext = identity ? sharedContext : null;
   const [identityReady, setIdentityReady] = useState(false);
-  const [verifiedContext, setVerifiedContext] =
-    useState<SafeAiCloserContext | null>(null);
+  const [identifySettled, setIdentifySettled] = useState(false);
   // Personalization is "settled" once the verified offer is known, or once we
   // know it will never arrive. The auto-open must never wait on it forever.
-  const [personalizationSettled, setPersonalizationSettled] = useState(false);
+  const personalizationSettled =
+    identifySettled ||
+    offerSettled ||
+    // As before: a failed offer call ends the chat's wait for the code.
+    offerCallFailed ||
+    (contextResolved && sessionResolved && !identity);
   const [autoOpenDeadlineReached, setAutoOpenDeadlineReached] = useState(false);
   const [autoOpenDelayReached, setAutoOpenDelayReached] = useState(false);
   const openedThisMount = useRef(false);
@@ -88,8 +82,6 @@ export function DiplomaAdvisor() {
     queueMicrotask(() => {
       if (!active) return;
       setStatus(getChatbaseStatus());
-      setBrowserContext(resolveDiplomaAdvisorContext());
-      setContextResolved(true);
     });
 
     const handleStatus = (event: Event) => {
@@ -126,35 +118,6 @@ export function DiplomaAdvisor() {
   }, []);
 
   useEffect(() => {
-    if (!contextResolved || !browserContext) return;
-    const controller = new AbortController();
-    void fetch("/api/chatbase-session", {
-      cache: "no-store",
-      credentials: "same-origin",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok) return null;
-        return parseAdvisorIdentity(await response.json());
-      })
-      .then((resolvedIdentity) => {
-        if (
-          !resolvedIdentity ||
-          resolvedIdentity.diplomaSlug !== browserContext.diplomaSlug
-        ) {
-          setPersonalizationSettled(true);
-          return;
-        }
-        setIdentity(resolvedIdentity);
-      })
-      .catch(() => {
-        // A missing or stale secure session keeps the generic advisor usable.
-        setPersonalizationSettled(true);
-      });
-    return () => controller.abort();
-  }, [browserContext, contextResolved]);
-
-  useEffect(() => {
     if (
       status !== "ready" ||
       !identity ||
@@ -175,13 +138,13 @@ export function DiplomaAdvisor() {
             IDENTIFY_POLL_INTERVAL_MS,
           );
         } else {
-          setPersonalizationSettled(true);
+          setIdentifySettled(true);
         }
         return;
       }
       const chatbase = getChatbaseApi();
       if (!chatbase) {
-        setPersonalizationSettled(true);
+        setIdentifySettled(true);
         return;
       }
       try {
@@ -193,7 +156,7 @@ export function DiplomaAdvisor() {
         setIdentityReady(true);
       } catch {
         // Identification failure must never break the Thank You page.
-        setPersonalizationSettled(true);
+        setIdentifySettled(true);
       }
     };
     identifyWhenInitialized();
@@ -202,61 +165,6 @@ export function DiplomaAdvisor() {
       window.clearTimeout(timer);
     };
   }, [identity, status]);
-
-  // The offer is authorized by the signed MESKA session cookie, not by Chatbase,
-  // so this must not wait on `identify` succeeding — otherwise an unsupported or
-  // slow widget call silently costs the visitor their discount.
-  //
-  // The Shopify offer is created asynchronously right after the lead is stored,
-  // so the first read usually returns `offer_pending`. Keep polling until the
-  // offer reaches a terminal state so the welcome can use verified offer details.
-  useEffect(() => {
-    if (!identity) return;
-    const controller = new AbortController();
-    const startedAt = Date.now();
-    let cancelled = false;
-    let timer = 0;
-
-    const load = async (): Promise<void> => {
-      if (cancelled) return;
-      let context: SafeAiCloserContext | null = null;
-      try {
-        const response = await fetch("/api/ai-closer/context", {
-          cache: "no-store",
-          credentials: "same-origin",
-          signal: controller.signal,
-        });
-        if (response.ok) {
-          context = parseSafeAiCloserContext(
-            await response.json(),
-            identity.diplomaSlug,
-          );
-        }
-      } catch {
-        // The verified identity stays valid; only personalization is skipped.
-      }
-      if (cancelled) return;
-      if (context) setVerifiedContext(context);
-      if (
-        isPendingOfferState(context) &&
-        Date.now() - startedAt + AI_CLOSER_POLL_INTERVAL_MS <=
-          AI_CLOSER_POLL_MAX_MS
-      ) {
-        timer = window.setTimeout(() => {
-          void load();
-        }, AI_CLOSER_POLL_INTERVAL_MS);
-        return;
-      }
-      setPersonalizationSettled(true);
-    };
-
-    void load();
-    return () => {
-      cancelled = true;
-      controller.abort();
-      window.clearTimeout(timer);
-    };
-  }, [identity]);
 
   const initialMessages = useMemo(() => {
     const diplomaSlug = identity?.diplomaSlug ?? browserContext?.diplomaSlug;
@@ -407,80 +315,5 @@ export function DiplomaAdvisor() {
     status,
   ]);
 
-  const openAdvisor = () => {
-    if (status !== "ready") return;
-    openedThisMount.current = true;
-    markAdvisorOpenState("manual");
-    try {
-      const chatbase = getChatbaseApi();
-      if (!chatbase) {
-        setStatus("unavailable");
-        return;
-      }
-      chatbase.open();
-    } catch {
-      setStatus("unavailable");
-    }
-  };
-
-  const verifiedProfile = identity;
-  const advisorDiplomaSlug =
-    verifiedProfile?.diplomaSlug ?? browserContext?.diplomaSlug ?? null;
-  const advisorFirstName =
-    verifiedProfile?.firstName ?? browserContext?.firstName ?? null;
-  const diplomaLabel = advisorDiplomaSlug
-    ? siteContent.diplomas[advisorDiplomaSlug].label
-    : null;
-  const title = advisorFirstName
-    ? `${advisorFirstName}, let’s talk through your next step.`
-    : "Talk through your next step with a Meska advisor.";
-  const statusCopy =
-    status === "ready"
-      ? "Your advisor is ready when you are."
-      : status === "unavailable"
-        ? "The advisor is unavailable right now. Your confirmation and next steps are still available below."
-        : "Preparing your advisor…";
-
-  return (
-    <aside
-      aria-labelledby="diploma-advisor-title"
-      className="diploma-advisor"
-      data-chatbase-status={status}
-    >
-      <div className="diploma-advisor-grid" aria-hidden="true" />
-      <div className="diploma-advisor-copy">
-        <p className="eyebrow"><span aria-hidden="true" /> Meska advisor</p>
-        <h2 id="diploma-advisor-title">{title}</h2>
-        <p>
-          Ask about fit, format, schedule, payment options, and what happens before
-          enrollment.
-        </p>
-        {diplomaLabel ? (
-          <p className="diploma-advisor-selection">
-            <span>Selected format</span>
-            <strong>{diplomaLabel}</strong>
-          </p>
-        ) : null}
-      </div>
-
-      <ul className="diploma-advisor-topics" aria-label="Topics your advisor can help with">
-        <li><span aria-hidden="true">01</span> Compare the learning formats</li>
-        <li><span aria-hidden="true">02</span> Check the schedule and commitment</li>
-        <li><span aria-hidden="true">03</span> Understand enrollment and payment</li>
-      </ul>
-
-      <div className="diploma-advisor-action">
-        <button
-          aria-label="Open the Meska Diploma advisor"
-          className="button diploma-advisor-button"
-          disabled={status !== "ready"}
-          onClick={openAdvisor}
-          type="button"
-        >
-          Open advisor <span aria-hidden="true">↗</span>
-        </button>
-        <p aria-live="polite" role="status">{statusCopy}</p>
-      </div>
-    </aside>
-  );
+  return null;
 }
