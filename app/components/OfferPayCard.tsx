@@ -166,7 +166,6 @@ export function PaySteps() {
         <li><b aria-hidden="true">2</b><span>Choose Sympl instalments, card or InstaPay.</span></li>
         <li><b aria-hidden="true">3</b><span>Your seat is confirmed. You get your order confirmation by email.</span></li>
       </ol>
-      <p className="pay-talk-first">Prefer to talk first? A Meska advisor will call you.</p>
     </section>
   );
 }

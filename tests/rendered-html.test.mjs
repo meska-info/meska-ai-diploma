@@ -128,7 +128,7 @@ test("server-renders the thank-you order page", async () => {
     html,
     /Your seat is confirmed\. You get your order confirmation by email\./i,
   );
-  assert.match(html, /Prefer to talk first\? A Meska advisor will call you\./i);
+  assert.doesNotMatch(html, /Prefer to talk first/i);
   assert.match(html, /Ready to take your seat\?/i);
   // The FAQ lives on this page: new wording, old wording gone.
   assert.match(html, /Does submitting the form charge me\?/i);
