@@ -8,7 +8,6 @@ import {
   OfferHeading,
   OfferPayCard,
   PayAgain,
-  PaySteps,
   StickyPay,
   ThankYouHeader,
 } from "./OfferPayCard";
@@ -119,7 +118,6 @@ export function ThankYouPage() {
           </div>
           <OfferPayCard id="pay" />
         </section>
-        <PaySteps />
         {/* Chat logic only (identify, welcome with the code, auto-open, sales events). */}
         <DiplomaAdvisor />
         <FreeGuideSection />
