@@ -12,7 +12,8 @@ export type TrackingEventName =
   | "CapabilitySelect"
   | "VideoPlay"
   | "MediaPlaceholderClick"
-  | "CheckoutLinkPending";
+  | "CheckoutLinkPending"
+  | "PayOptionSelect";
 
 export type TrackingParameters = Record<
   string,

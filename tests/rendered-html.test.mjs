@@ -121,13 +121,10 @@ test("server-renders the thank-you order page", async () => {
   assert.doesNotMatch(html, /discount=/i);
   assert.match(html, /Creating your code…/i);
   assert.match(html, /5 interest-free payments via Sympl\./i);
-  assert.match(html, /How you pay/i);
-  assert.match(html, /Tap Pay\. Your code is already applied\./i);
-  assert.match(html, /Choose Sympl instalments, card or InstaPay\./i);
-  assert.match(
-    html,
-    /Your seat is confirmed\. You get your order confirmation by email\./i,
-  );
+  // The written "How you pay" steps were replaced by two instalment buttons,
+  // which appear once the browser knows the lead's format.
+  assert.doesNotMatch(html, /How you pay/i);
+  assert.doesNotMatch(html, /convert\.meska\.ai/i);
   assert.doesNotMatch(html, /Prefer to talk first/i);
   assert.match(html, /Ready to take your seat\?/i);
   // The FAQ lives on this page: new wording, old wording gone.

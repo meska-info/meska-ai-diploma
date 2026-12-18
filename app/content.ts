@@ -18,6 +18,8 @@ export type Diploma = {
   leadDestinationStatus: "pending";
   formSubmitLabel: string;
   installmentNote: string;
+  /** convert.meska.ai page for this format (Sympl and InstaPay instalment guides). */
+  convertPath: string;
   /** Format-specific lines of the thank-you Chatbase welcome. */
   advisorWelcome: {
     firstSession: string;
@@ -91,6 +93,7 @@ export const siteContent = {
       leadDestinationStatus: "pending",
       formSubmitLabel: "See my options",
       installmentNote: "5 interest-free payments via Sympl.",
+      convertPath: "ofdiploma10",
       advisorWelcome: {
         firstSession: "Saturday, 26th December 2026",
         duration: "8 weeks",
@@ -127,6 +130,7 @@ export const siteContent = {
       leadDestinationStatus: "pending",
       formSubmitLabel: "See my options",
       installmentNote: "5 interest-free payments via Sympl.",
+      convertPath: "ondiploma10",
       advisorWelcome: {
         firstSession: "Sunday, 27th December 2026",
         duration: "8 weeks",

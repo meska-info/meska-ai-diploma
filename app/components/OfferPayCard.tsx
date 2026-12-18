@@ -4,6 +4,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { siteContent } from "../content";
 import { useOffer } from "./OfferContext";
 import { SiteHeader } from "./sections";
+import { InstalmentButtons } from "./InstalmentButtons";
 
 /** "10" today. Only used for copy shown before the lead's own offer has loaded. */
 const expectedPercent = siteContent.leadOffer.discountPercent;
@@ -123,50 +124,37 @@ export function OfferPayCard({ id }: { id?: string }) {
           <dd>{diploma.installmentNote}</dd>
         </div>
       </dl>
-      {pending ? (
-        <button
-          aria-busy="true"
-          className="button button-submit offer-pay-button is-pending"
-          disabled
-          type="button"
-        >
-          {view.payLabel}
-        </button>
-      ) : (
-        <a
-          className="button button-submit offer-pay-button"
-          data-checkout-destination={diploma.checkoutUrl}
-          data-track-id={trackingId}
-          href={view.payUrl}
-          onClick={onPay}
-        >
-          {view.payLabel}
-          <span aria-hidden="true">↗</span>
-        </a>
-      )}
+      <div className="offer-pay-actions">
+        {pending ? (
+          <button
+            aria-busy="true"
+            className="button button-submit offer-pay-button is-pending"
+            disabled
+            type="button"
+          >
+            {view.payLabel}
+          </button>
+        ) : (
+          <a
+            className="button button-submit offer-pay-button"
+            data-checkout-destination={diploma.checkoutUrl}
+            data-track-id={trackingId}
+            href={view.payUrl}
+            onClick={onPay}
+          >
+            Pay {view.payPrice} in full
+            <span aria-hidden="true">↗</span>
+          </a>
+        )}
+        {/* Wait until the lead's format is known, so the guide matches it. */}
+        {formatResolved ? <InstalmentButtons convertPath={diploma.convertPath} /> : null}
+      </div>
       <p className="checkout-supporting-note">
         {ready
           ? "Your code is already in the link. You review the order before paying."
           : "You will be able to review your order before completing payment."}
       </p>
     </article>
-  );
-}
-
-export function PaySteps() {
-  const { view } = useOffer();
-  // The code line is only true while a code is expected or applied.
-  const firstStep =
-    view.phase === "none" ? "Tap Pay." : "Tap Pay. Your code is already applied.";
-  return (
-    <section className="shell pay-steps" aria-label="How you pay">
-      <p className="pay-steps-title">How you pay</p>
-      <ol>
-        <li><b aria-hidden="true">1</b><span>{firstStep}</span></li>
-        <li><b aria-hidden="true">2</b><span>Choose Sympl instalments, card or InstaPay.</span></li>
-        <li><b aria-hidden="true">3</b><span>Your seat is confirmed. You get your order confirmation by email.</span></li>
-      </ol>
-    </section>
   );
 }
 
