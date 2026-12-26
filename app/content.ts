@@ -77,13 +77,13 @@ export const siteContent = {
     offline: {
       id: "offline",
       label: "Offline Diploma",
-      wave: "Wave 18",
-      startDate: "26 December 2026",
+      wave: "Wave 20",
+      startDate: "6 February 2027",
       schedule: "Every Saturday from 11 AM to 4 PM",
       time: "11 AM to 4 PM",
-      duration: "11 sessions + graduation project",
-      format: "8 offline + 3 online live sessions",
-      location: "Creativa Innovation Hub - Giza",
+      duration: "9 sessions + graduation project",
+      format: "7 offline + 2 online live sessions",
+      location: "Kamelizer Spaces - District5 - Marakez",
       price: "EGP 25,000",
       priceValue: 25000,
       currency: "EGP",
@@ -95,13 +95,13 @@ export const siteContent = {
       installmentNote: "5 interest-free payments via Sympl.",
       convertPath: "ofdiploma10",
       advisorWelcome: {
-        firstSession: "Saturday, 26th December 2026",
-        duration: "8 weeks",
+        firstSession: "Saturday, 6th February 2027",
+        duration: "8 weeks (week 8 is graduation)",
         sessions: "Sessions are every Saturday, 11 AM–4 PM",
-        place: "Venue: Creativa Innovation Hub, Giza",
+        place: "Venue: Kamelizer Spaces, District5 - Marakez",
       },
       included: [
-        "8 offline + 3 online intensive sessions",
+        "7 offline + 2 online intensive sessions",
         "Hands-on practice with AI tools",
         "Graduation project evaluated by industry leaders",
         "Lifetime Meska Community access",
@@ -114,12 +114,12 @@ export const siteContent = {
     online: {
       id: "online",
       label: "Online Diploma",
-      wave: "Wave 14",
-      startDate: "27 December 2026",
+      wave: "Wave 15",
+      startDate: "7 February 2027",
       schedule: "Every Sunday from 7 PM to 11 PM",
       time: "7 PM to 11 PM",
-      duration: "11 sessions + graduation project",
-      format: "8 live + 3 online recap sessions",
+      duration: "9 sessions + graduation project",
+      format: "7 live + 2 online recap sessions",
       location: "Virtual · Live sessions",
       price: "EGP 20,000",
       priceValue: 20000,
@@ -132,13 +132,13 @@ export const siteContent = {
       installmentNote: "5 interest-free payments via Sympl.",
       convertPath: "ondiploma10",
       advisorWelcome: {
-        firstSession: "Sunday, 27th December 2026",
-        duration: "8 weeks",
+        firstSession: "Sunday, 7th February 2027",
+        duration: "8 weeks (week 8 is graduation)",
         sessions: "Sessions are every Sunday, 7 PM–11 PM",
         place: "Live online, via ZOOM",
       },
       included: [
-        "8 live + 3 recap intensive sessions",
+        "7 live + 2 recap intensive sessions",
         "Hands-on practice with AI tools",
         "Graduation project evaluated by industry leaders",
         "Lifetime Meska Community access",
@@ -745,7 +745,7 @@ export const siteContent = {
     {
       question: "What is the difference between Online and Offline?",
       answer:
-        "Offline combines 8 in-person sessions at Creativa Innovation Hub in Giza with 3 online live sessions. Online is delivered virtually through 8 live sessions and 3 online recap sessions. Both formats centre on guided practice, real work, recordings, and hands-on support; the main difference is where and how you prefer to participate.",
+        "Offline combines 7 in-person sessions at Kamelizer Spaces, District5 - Marakez, with 2 online live sessions. Online is delivered virtually through 7 live sessions and 2 online recap sessions. Both formats centre on guided practice, real work, recordings, and hands-on support; the main difference is where and how you prefer to participate.",
     },
     {
       question: "Are installment plans available?",
@@ -775,7 +775,7 @@ export const siteContent = {
     {
       question: "How long is the diploma?",
       answer:
-        "The diploma runs for eight weeks. Offline sessions take place every Saturday, while Online sessions take place every Sunday.",
+        "The diploma runs for eight weeks: seven weeks of sessions, and the eighth week is graduation. Offline sessions take place every Saturday, while Online sessions take place every Sunday.",
     },
     {
       question: "What can I do to prepare?",
