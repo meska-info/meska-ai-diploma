@@ -127,10 +127,10 @@ test("a ready offer renders the approved welcome for the applied format", () => 
   assert.equal(online[0], [
     "Hi Mariam, **You've earned 10% OFF on the Meska AI Diploma** 🎉",
     "Expires in 12 hours",
-    "Meska AI Diploma | Online · Wave 14",
+    "Meska AI Diploma | Online · Wave 15",
     [
-      "👉🏽First session: Sunday, 27th December 2026",
-      "👉🏽Duration: 8 weeks",
+      "👉🏽First session: Sunday, 7th February 2027",
+      "👉🏽Duration: 8 weeks (week 8 is graduation)",
       "👉🏽Price: EGP 18,000 instead of EGP 20,000",
       "👉🏽Sessions are every Sunday, 7 PM–11 PM",
       "👉🏽Live online, via ZOOM",
@@ -147,14 +147,14 @@ test("a ready offer renders the approved welcome for the applied format", () => 
     { ...readyContext, diplomaSlug: "offline" },
     { currentOffer: siteContent.diplomas.offline, now: NOW },
   )[0];
-  assert.match(offline, /Meska AI Diploma \| Offline · Wave 18/);
-  assert.match(offline, /👉🏽First session: Saturday, 26th December 2026/);
+  assert.match(offline, /Meska AI Diploma \| Offline · Wave 20/);
+  assert.match(offline, /👉🏽First session: Saturday, 6th February 2027/);
   assert.match(offline, /👉🏽Price: EGP 22,500 instead of EGP 25,000/);
   assert.match(offline, /👉🏽Sessions are every Saturday, 11 AM–4 PM/);
-  assert.match(offline, /👉🏽Venue: Creativa Innovation Hub, Giza/);
+  assert.match(offline, /👉🏽Venue: Kamelizer Spaces, District5 - Marakez/);
   assert.ok(offline.endsWith(`${siteContent.diplomas.offline.checkoutUrl}?discount=MESKA-PERSONAL-10`));
   assert.doesNotMatch(offline, /Online|ZOOM|Sunday/);
-  assert.doesNotMatch(online.join(" "), /Offline|Creativa|Saturday/);
+  assert.doesNotMatch(online.join(" "), /Offline|Kamelizer|Saturday/);
 });
 
 test("the expiry line counts down from the real offer expiry", () => {
@@ -177,7 +177,7 @@ test("without a ready offer the welcome keeps the format but never invents a cod
       { ...readyContext, offerState },
       { currentOffer: siteContent.diplomas.online, now: NOW },
     ).join(" ");
-    assert.match(copy, /Meska AI Diploma \| Online · Wave 14/);
+    assert.match(copy, /Meska AI Diploma \| Online · Wave 15/);
     assert.match(copy, /👉🏽Price: EGP 20,000\n/);
     assert.doesNotMatch(copy, /18,000|MESKA-PERSONAL-10|discount=|Expires in/);
     assert.ok(copy.endsWith(`Here is your payment link:\n${siteContent.diplomas.online.checkoutUrl}`));
@@ -190,7 +190,7 @@ test("without a ready offer the welcome keeps the format but never invents a cod
     currentOffer: siteContent.diplomas.offline,
   }).join(" ");
   assert.match(fromBrowserOnly, /^Hi Mariam, we've received your application/);
-  assert.match(fromBrowserOnly, /Offline · Wave 18/);
+  assert.match(fromBrowserOnly, /Offline · Wave 20/);
   assert.doesNotMatch(fromBrowserOnly, /confirm/i);
 });
 

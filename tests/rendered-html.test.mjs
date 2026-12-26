@@ -64,8 +64,8 @@ test("server-renders the diploma landing page", async () => {
   assert.match(html, /name="yearsExperience"/i);
   assert.match(html, /name="paymentPreference"/i);
   assert.match(html, /name="startTiming"/i);
-  assert.match(html, /Wave 18/i);
-  assert.match(html, /26 December 2026/i);
+  assert.match(html, /Wave 20/i);
+  assert.match(html, /6 February 2027/i);
   assert.match(html, /Every Saturday from 11 AM to 4 PM/i);
   assert.doesNotMatch(html, /name="job"|name="company"|name="website"/i);
   assert.match(html, /5 interest-free payments via Sympl\./i);
@@ -236,11 +236,11 @@ test("keeps reduced-motion, checkout, and video contracts centralized", () => {
   assert.match(sections, /trackEvent\("FormStart"/);
   assert.match(sections, /trackEvent\("FormError"/);
   assert.doesNotMatch(content, /Submit Enquiry/);
-  assert.match(content, /Wave 18/);
-  assert.match(content, /26 December 2026/);
+  assert.match(content, /Wave 20/);
+  assert.match(content, /6 February 2027/);
   assert.match(content, /Every Saturday from 11 AM to 4 PM/);
-  assert.match(content, /Wave 14/);
-  assert.match(content, /27 December 2026/);
+  assert.match(content, /Wave 15/);
+  assert.match(content, /7 February 2027/);
   assert.match(content, /Every Sunday from 7 PM to 11 PM/);
   // Programme facts come from app/content.ts only (see lead-route-content test).
   assert.match(apiRoute, /resolveProgrammeContext\(\s*siteContent\.diplomas/);
